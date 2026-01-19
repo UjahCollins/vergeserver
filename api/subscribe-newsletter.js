@@ -1,46 +1,34 @@
+// api/subscribe-newsletter.js
 import nodemailer from "nodemailer";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ message: "Method not allowed" });
+    return res.status(405).json({ message: "Method Not Allowed" });
   }
 
   const { email } = req.body;
-
-  if (!email) {
-    return res.status(400).json({ success: false, message: "Email is required" });
-  }
+  if (!email) return res.status(400).json({ message: "Email required" });
 
   try {
     const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
+      host: "smtp.sendgrid.net",
       port: 587,
-      secure: false,
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
+        user: "apikey",
+        pass: process.env.SENDGRID_API_KEY,
+      },
     });
 
     await transporter.sendMail({
-      from: `"De Verge Hub" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_USER,
+      from: "devergehub01@gmail.com",
+      to: "devergehub01@gmail.com",
       subject: "New Newsletter Subscription",
-      text: `New subscriber email: ${email}`
+      text: `Email: ${email}`,
     });
 
-    return res.status(200).json({
-      success: true,
-      message: "Subscription successful"
-    });
-
+    return res.status(200).json({ message: "Subscription successful" });
   } catch (error) {
-    console.error("Email error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to send subscription email",
-      error: error.message
-    });
+    console.error(error);
+    return res.status(500).json({ message: "Failed to send email" });
   }
 }
