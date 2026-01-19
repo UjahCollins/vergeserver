@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const { email } = req.body;
 
   if (!email) {
-    return res.status(400).json({ message: "Email is required" });
+    return res.status(400).json({ success: false, message: "Email is required" });
   }
 
   try {
@@ -24,16 +24,22 @@ export default async function handler(req, res) {
 
     await transporter.sendMail({
       from: `"De Verge Hub" <${process.env.EMAIL_USER}>`,
-      to: email,
-      subject: "Subscription Successful",
-      text: "Thanks for subscribing to De Verge Hub 🚀"
+      to: process.env.EMAIL_USER,
+      subject: "New Newsletter Subscription",
+      text: `New subscriber email: ${email}`
     });
 
-    return res.status(200).json({ success: true });
+    return res.status(200).json({
+      success: true,
+      message: "Subscription successful"
+    });
+
   } catch (error) {
-    console.error(error);
+    console.error("Email error:", error);
+
     return res.status(500).json({
       success: false,
+      message: "Failed to send subscription email",
       error: error.message
     });
   }
