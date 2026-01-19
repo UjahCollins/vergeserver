@@ -1,0 +1,15 @@
+{
+  "name": "verge-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.11"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.5"
+  }
+}
